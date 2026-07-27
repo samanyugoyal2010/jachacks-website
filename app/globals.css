@@ -515,6 +515,7 @@ a:focus-visible, button:focus-visible {
 
 .slideDeckShell {
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #050505;
   color: #f7f3eb;
@@ -528,6 +529,7 @@ body:has(.slideDeckShell) .topbar {
   display: flex;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -541,6 +543,7 @@ body:has(.slideDeckShell) .topbar {
   position: relative;
   flex: 0 0 100vw;
   height: 100vh;
+  height: 100dvh;
   scroll-snap-align: start;
   overflow: hidden;
   background: #050606;
@@ -1149,6 +1152,7 @@ body:has(.slideDeckShell) .topbar {
 }
 
 .deckControls span {
+  white-space: nowrap;
   color: var(--orange);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-weight: 900;
@@ -1156,8 +1160,7 @@ body:has(.slideDeckShell) .topbar {
 
 @media (max-width: 1000px) {
   .deckRail { display: none; }
-  .slideInner { width: min(100vw - 42px, 1180px); }
-  .slideHeader { left: 24px; right: 24px; top: 110px; }
+  .slideHeader { left: 22px; right: 22px; top: 26px; }
   .titleSlide .slideInner,
   .demoCaption,
   .replayPanel {
@@ -1177,8 +1180,119 @@ body:has(.slideDeckShell) .topbar {
     grid-template-columns: 1fr;
   }
   .pipeline svg { justify-self: center; transform: rotate(90deg); }
-  .deckSlide { overflow-y: auto; }
-  .slideInner { min-height: 100vh; height: auto; padding: 180px 0 120px; }
+  .replayPanel > svg { justify-self: center; transform: rotate(90deg); }
+  .deckSlide { overflow-y: auto; overscroll-behavior-y: contain; }
+  /* Reset the desktop rail gutter — without this every slide overflows sideways. */
+  .slideInner {
+    width: min(100vw - 44px, 1180px);
+    margin-inline: auto;
+    min-height: 100%;
+    height: auto;
+    gap: 32px;
+    padding: 92px 0 104px;
+  }
+  /* The absolute closing line would sit on top of the cards once slides scroll. */
+  .bottomClaim {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    text-align: left;
+  }
+}
+
+/* Phones: the deck is still one slide per screen, just sized for a small viewport. */
+@media (max-width: 620px) {
+  .slideInner {
+    width: min(100vw - 32px, 1180px);
+    gap: 26px;
+    padding: 84px 0 100px;
+  }
+  .slideHeader { left: 16px; right: 16px; font-size: 11px; letter-spacing: .1em; }
+
+  .titleCopy h1 { font-size: clamp(46px, 15vw, 70px); margin: 20px 0 14px; }
+  .titleCopy p { font-size: clamp(17px, 4.6vw, 22px); }
+  .regTag { font-size: 10px; letter-spacing: .08em; }
+  .titleVisual { gap: 16px; }
+
+  .bigStatement h2,
+  .slideHeadline,
+  .bottomClaim,
+  .finalClaim {
+    font-size: clamp(29px, 8.2vw, 40px);
+  }
+  .bigStatement p { font-size: 18px; }
+  .demoCaption h2 { font-size: clamp(32px, 9vw, 44px); }
+  .demoCaption p { font-size: 18px; }
+  .demoCaption { gap: 20px; }
+
+  .stackCard { padding: 18px 20px; font-size: 19px; }
+  .stackedCards { gap: 12px; }
+
+  .impactBeat,
+  .modelCard {
+    min-height: 0;
+    padding: 22px;
+  }
+  .impactBeat h3,
+  .modelCard h3 {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .modelCard h3 { margin-top: 18px; }
+  .impactBeat p,
+  .modelCard p {
+    font-size: 17px;
+  }
+  .modelStat { margin-top: 16px; font-size: clamp(30px, 9vw, 40px); }
+  .threeBeat,
+  .impactCards,
+  .modelPair,
+  .storyFlow {
+    gap: 14px;
+  }
+
+  .storyNode { min-height: 0; padding: 18px; font-size: 19px; }
+  .storyNode span { margin-bottom: 14px; }
+
+  .lightMoment { padding: 10px 14px; font-size: 11px; gap: 10px; }
+  .bulbSocket { width: 42px; height: 42px; }
+
+  .pipeline { gap: 14px; margin-top: 8px; }
+  .verbs { flex-wrap: wrap; gap: 10px; }
+
+  .graphCard { height: 260px; }
+  .decisionGraphCard { padding: 14px; }
+  /* Percentage-placed labels collide once the card is phone-width — pin the
+     right-hand pair to the edge and stop them wrapping onto the nodes. */
+  .nodeLabel { font-size: 9px; white-space: nowrap; }
+  .nodeLabel.intake { left: 6%; top: 60%; }
+  .nodeLabel.risk { left: 30%; top: 76%; }
+  .nodeLabel.afford { left: 44%; top: 26%; }
+  .nodeLabel.deny { left: 52%; top: 58%; }
+  .nodeLabel.veto { left: auto; right: 6px; top: 12%; }
+  .nodeLabel.approve { left: auto; right: 6px; top: 80%; }
+  .graphLegend { gap: 14px; font-size: 11px; flex-wrap: wrap; }
+
+  .replayPanel { padding: 22px; gap: 14px; }
+  .incomeBox,
+  .uploadBox,
+  .replayOutcome {
+    min-height: 0;
+    padding: 18px;
+  }
+  .incomeBox strong { margin-top: 12px; font-size: 28px; }
+  .uploadBox { font-size: 18px; gap: 10px; }
+  .replayOutcome {
+    grid-template-columns: auto 1fr;
+    min-height: 0;
+    font-size: 17px;
+    gap: 12px;
+  }
+
+  .deckControls { gap: 8px; bottom: 14px; padding: 5px; }
+  .deckControls button { padding: 10px 12px; font-size: 14px; }
+  .deckControls span { font-size: 13px; }
 }
 
 .page { min-height: calc(100vh - 62px); }

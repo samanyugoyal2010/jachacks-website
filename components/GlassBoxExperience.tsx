@@ -33,6 +33,20 @@ export function GlassBoxExperience() {
     return () => deck.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Slides are exactly 100vw, so a width change (rotation, mobile chrome) leaves
+  // the deck parked between two slides. Re-snap, but ignore the height-only
+  // resizes that fire constantly as mobile browser bars collapse.
+  useEffect(() => {
+    let lastWidth = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      deckRef.current?.scrollTo({ left: active * window.innerWidth, behavior: "auto" });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [active]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight" || event.key === "PageDown") go(active + 1);
@@ -166,8 +180,23 @@ export function GlassBoxExperience() {
   );
 }
 
+// On a phone a slide's content is often taller than the screen, so it can never
+// reach the desktop 72%-visible threshold and would stay stuck at opacity 0.
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1000px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return narrow;
+}
+
 function Slide({ n, eyebrow, className = "", children }: { n: string; eyebrow: string; className?: string; children: ReactNode }) {
   const index = Number(n) - 1;
+  const narrow = useNarrow();
   const starts = [
     { x: -34, y: 0 },
     { x: 34, y: 0 },
@@ -189,9 +218,9 @@ function Slide({ n, eyebrow, className = "", children }: { n: string; eyebrow: s
       </header>
       <motion.div
         className="slideInner"
-        initial={{ opacity: 0, x: start.x, y: start.y }}
+        initial={{ opacity: 0, x: narrow ? start.x * 0.5 : start.x, y: narrow ? 0 : start.y }}
         whileInView={{ opacity: 1, x: 0, y: 0 }}
-        viewport={{ amount: 0.72 }}
+        viewport={narrow ? { amount: 0.1, once: true } : { amount: 0.72 }}
         transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
